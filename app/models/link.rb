@@ -1,6 +1,10 @@
 class Link < ApplicationRecord
   belongs_to :user, optional: true
 
+  normalizes :title, with: ->(title) { title.strip.presence }
+
+  validates :title, length: { maximum: 255 }
+
   validates :original_url, presence: true, format: { with: URI::DEFAULT_PARSER.make_regexp(%w[http https]) }
   validates :slug, uniqueness: true, presence: true
 

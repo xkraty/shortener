@@ -11,4 +11,13 @@
   <% if link.errors[:original_url].any? %>
     <p class="text-sm text-red-600 px-1"><%= link.errors[:original_url].first %></p>
   <% end %>
+
+  <%= f.text_field :title,
+      maxlength: 255,
+      class: "w-full px-5 py-2.5 bg-paper-lift border #{link.errors[:title].any? ? "border-red-300 focus:ring-red-500" : "border-hair focus:ring-green"} rounded-panel text-ink text-sm placeholder-txt-dim focus:ring-2 focus:border-transparent outline-none transition",
+      placeholder: "Title (optional)" %>
+
+  <% if link.errors[:title].any? %>
+    <p class="text-sm text-red-600 px-1">Title <%= link.errors[:title].first %></p>
+  <% end %>
 <% end %>

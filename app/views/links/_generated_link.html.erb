@@ -1,5 +1,8 @@
 <div class="bg-green-tint border border-hair rounded-panel p-4 space-y-2 mt-3">
   <div class="text-green-ink text-xs font-bold uppercase tracking-[0.12em]">Your shortened URL</div>
+  <% if link.title.present? %>
+    <div class="text-ink font-semibold truncate"><%= link.title %></div>
+  <% end %>
   <div class="flex items-center justify-between gap-4">
     <%= link_to link.short_link,
         class: "text-green-ink font-medium hover:underline flex items-center gap-2 min-w-0 truncate",

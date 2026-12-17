@@ -57,4 +57,27 @@ class LinkTest < ActiveSupport::TestCase
 
     ENV["APP_HOST"] = original_host
   end
+
+  test "title is optional" do
+    @link.slug = "abc123"
+
+    assert @link.valid?
+    assert_nil @link.title
+  end
+
+  test "blank title is stored as nil and surrounding whitespace is stripped" do
+    @link.title = "   "
+    assert_nil @link.title
+
+    @link.title = "  My link  "
+    assert_equal "My link", @link.title
+  end
+
+  test "title cannot exceed 255 characters" do
+    @link.slug = "abc123"
+    @link.title = "a" * 256
+
+    assert_not @link.valid?
+    assert @link.errors[:title].any?
+  end
 end

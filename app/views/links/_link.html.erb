@@ -1,4 +1,8 @@
 <div id="<%= dom_id(link) %>" class="bg-paper border border-hair rounded-panel p-4 space-y-2 transition-colors hover:border-green">
+  <% if link.title.present? %>
+    <div class="text-ink font-semibold truncate" title="<%= link.title %>"><%= link.title %></div>
+  <% end %>
+
   <div class="flex items-center justify-between gap-2">
     <%= link_to short_path(link.slug),
         class: "text-green-ink font-medium hover:underline flex items-center gap-2 min-w-0",

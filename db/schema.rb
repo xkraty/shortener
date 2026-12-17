@@ -10,12 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_11_100002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_100000) do
   create_table "links", force: :cascade do |t|
     t.integer "clicks", default: 0
     t.datetime "created_at", null: false
     t.string "original_url", null: false
     t.string "slug", null: false
+    t.string "title"
     t.datetime "updated_at", null: false
     t.bigint "user_id"
     t.index ["slug"], name: "index_links_on_slug", unique: true

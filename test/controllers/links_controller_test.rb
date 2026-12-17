@@ -51,4 +51,21 @@ class LinksControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to @link.original_url
   end
+
+  test "create saves an optional title" do
+    sign_in_as(@user)
+
+    post links_path, params: { link: { original_url: "https://example.com", title: "My blog post" } }
+
+    assert_equal "My blog post", @user.links.last.title
+  end
+
+  test "index shows a link's title" do
+    @user.links.create!(original_url: "https://example.com", slug: "titled", title: "Reading list")
+    sign_in_as(@user)
+
+    get root_path
+
+    assert_match "Reading list", response.body
+  end
 end

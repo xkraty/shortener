@@ -35,7 +35,7 @@ class LinksController < ApplicationController
   private
 
   def link_params
-    params.require(:link).permit(:original_url)
+    params.require(:link).permit(:original_url, :title)
   end
 
   def set_link
