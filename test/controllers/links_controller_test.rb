@@ -11,25 +11,6 @@ class LinksControllerTest < ActionDispatch::IntegrationTest
     post session_path, params: { email_address: user.email_address, password: "supersecretpass" }
   end
 
-  test "index shows a landing page when signed out" do
-    get root_path
-
-    assert_response :success
-    assert_select "a[href=?]", new_session_path
-    assert_select "a[href=?]", new_registration_path
-  end
-
-  test "index only shows the current user's links" do
-    own_link = @user.links.create!(original_url: "https://example.com", slug: "mine12")
-    sign_in_as(@user)
-
-    get root_path
-
-    assert_response :success
-    assert_match own_link.slug, response.body
-    assert_no_match @link.slug, response.body
-  end
-
   test "create requires sign-in" do
     post links_path, params: { link: { original_url: "https://example.com" } }
 
@@ -58,15 +39,6 @@ class LinksControllerTest < ActionDispatch::IntegrationTest
     post links_path, params: { link: { original_url: "https://example.com", title: "My blog post" } }
 
     assert_equal "My blog post", @user.links.last.title
-  end
-
-  test "index shows a link's title" do
-    @user.links.create!(original_url: "https://example.com", slug: "titled", title: "Reading list")
-    sign_in_as(@user)
-
-    get root_path
-
-    assert_match "Reading list", response.body
   end
 
   test "edit shows the title form for your own link" do
@@ -133,5 +105,41 @@ class LinksControllerTest < ActionDispatch::IntegrationTest
     patch link_path(@link), params: { link: { title: "Nope" } }
 
     assert_redirected_to new_session_path
+  end
+
+  test "index requires sign-in" do
+    get links_path
+
+    assert_redirected_to new_session_path
+  end
+
+  test "index lists every one of your links, not just the recent ones" do
+    links = 7.times.map { |i| @user.links.create!(original_url: "https://example.com/#{i}", slug: "all00#{i}") }
+    sign_in_as(@user)
+
+    get links_path
+
+    assert_response :success
+    links.each { |link| assert_match link.slug, response.body }
+    assert_no_match @link.slug, response.body
+  end
+
+  test "create removes the oldest card from the homepage and reveals View all once past the recent count" do
+    oldest = @user.links.create!(original_url: "https://example.com/0", slug: "old000", created_at: 1.day.ago)
+    4.times { |i| @user.links.create!(original_url: "https://example.com/#{i}", slug: "new00#{i}") }
+    sign_in_as(@user)
+
+    post links_path, params: { link: { original_url: "https://example.com/new" } }
+
+    assert_match %(<turbo-stream action="remove" target="#{ActionView::RecordIdentifier.dom_id(oldest)}">), response.body
+    assert_match %(<turbo-stream action="replace" target="view_all_links">), response.body
+  end
+
+  test "create leaves the homepage list alone while under the recent count" do
+    sign_in_as(@user)
+
+    post links_path, params: { link: { original_url: "https://example.com/new" } }
+
+    assert_no_match "view_all_links", response.body
   end
 end

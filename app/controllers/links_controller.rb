@@ -1,14 +1,12 @@
 class LinksController < ApplicationController
-  # Anyone can follow a short link or see the landing page — only making a link requires an account.
-  allow_unauthenticated_access only: %i[index redirect]
+  # Anyone can follow a short link — everything else requires an account.
+  allow_unauthenticated_access only: %i[redirect]
 
   before_action :set_link, only: %i[redirect]
   before_action :set_own_link, only: %i[show edit update]
 
   def index
-    return render :landing unless authenticated?
-
-    @recent_links = current_user.links.order(created_at: :desc).limit(5)
+    @links = current_user.links.order(created_at: :desc)
   end
 
   def create
@@ -16,12 +14,20 @@ class LinksController < ApplicationController
     @link.generate_slug
 
     if @link.save
-      render turbo_stream: [
+      streams = [
         turbo_stream.remove("links_empty_state"),
         turbo_stream.prepend("links_list_content", partial: "links/link", locals: { link: @link }),
         turbo_stream.update("url_form", partial: "links/form", locals: { link: Link.new }),
         turbo_stream.update("generated_link", partial: "links/generated_link", locals: { link: @link })
       ]
+
+      # Keep the homepage at its recent-links count: drop the card that just fell off and reveal "View all".
+      if (dropped = current_user.links.order(created_at: :desc).offset(HomeController::RECENT_LINKS_COUNT).first)
+        streams << turbo_stream.remove(dropped)
+        streams << turbo_stream.replace("view_all_links", partial: "home/view_all_link", locals: { visible: true })
+      end
+
+      render turbo_stream: streams
     else
       render turbo_stream: turbo_stream.update("url_form", partial: "links/form", locals: { link: @link })
     end

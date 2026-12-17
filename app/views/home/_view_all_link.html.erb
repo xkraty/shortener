@@ -1,0 +1,3 @@
+<%# Always rendered so the create turbo stream has a target to reveal once the list overflows. %>
+<%= link_to "View all", links_path, id: "view_all_links",
+    class: "text-xs font-medium text-green-ink hover:underline #{'hidden' unless visible}" %>
