@@ -1,0 +1,25 @@
+<%= turbo_frame_tag @link do %>
+  <div class="bg-paper border border-green rounded-panel p-4 space-y-2">
+    <%= form_with(model: @link, class: "space-y-2") do |f| %>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <%= f.text_field :title,
+            maxlength: 255,
+            autofocus: true,
+            class: "flex-1 min-w-0 px-4 py-2 bg-paper-lift border #{@link.errors[:title].any? ? "border-red-300 focus:ring-red-500" : "border-hair focus:ring-green"} rounded-panel text-ink text-sm placeholder-txt-dim focus:ring-2 focus:border-transparent outline-none transition",
+            placeholder: "Title (leave empty to remove)" %>
+        <div class="flex gap-2 shrink-0">
+          <%= f.submit "Save",
+              class: "bg-green hover:bg-green-ink text-on-green text-sm font-medium py-2 px-4 rounded-plate transition-colors cursor-pointer" %>
+          <%= link_to "Cancel", link_path(@link),
+              class: "text-txt-dim hover:text-ink text-sm py-2 px-3 transition-colors" %>
+        </div>
+      </div>
+
+      <% if @link.errors[:title].any? %>
+        <p class="text-sm text-red-600 px-1">Title <%= @link.errors[:title].first %></p>
+      <% end %>
+    <% end %>
+
+    <div class="text-txt-dim text-sm truncate" title="<%= @link.original_url %>"><%= @link.short_link %> → <%= @link.original_url %></div>
+  </div>
+<% end %>

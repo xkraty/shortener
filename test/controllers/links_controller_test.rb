@@ -68,4 +68,70 @@ class LinksControllerTest < ActionDispatch::IntegrationTest
 
     assert_match "Reading list", response.body
   end
+
+  test "edit shows the title form for your own link" do
+    link = @user.links.create!(original_url: "https://example.com", slug: "edit01", title: "Old")
+    sign_in_as(@user)
+
+    get edit_link_path(link)
+
+    assert_response :success
+    assert_select "input[name=?][value=?]", "link[title]", "Old"
+  end
+
+  test "update changes the title of a previous link" do
+    link = @user.links.create!(original_url: "https://example.com", slug: "edit02")
+    sign_in_as(@user)
+
+    patch link_path(link), params: { link: { title: "New title" } }
+
+    assert_response :success
+    assert_equal "New title", link.reload.title
+    assert_match "New title", response.body
+  end
+
+  test "update with a blank title removes it" do
+    link = @user.links.create!(original_url: "https://example.com", slug: "edit03", title: "Old")
+    sign_in_as(@user)
+
+    patch link_path(link), params: { link: { title: "  " } }
+
+    assert_nil link.reload.title
+  end
+
+  test "update ignores changes to the original URL" do
+    link = @user.links.create!(original_url: "https://example.com", slug: "edit04")
+    sign_in_as(@user)
+
+    patch link_path(link), params: { link: { title: "T", original_url: "https://evil.example" } }
+
+    assert_equal "https://example.com", link.reload.original_url
+  end
+
+  test "update re-renders the form when the title is too long" do
+    link = @user.links.create!(original_url: "https://example.com", slug: "edit05", title: "Old")
+    sign_in_as(@user)
+
+    patch link_path(link), params: { link: { title: "a" * 256 } }
+
+    assert_response :unprocessable_entity
+    assert_equal "Old", link.reload.title
+  end
+
+  test "cannot edit or update another user's link" do
+    sign_in_as(@user)
+
+    get edit_link_path(@link)
+    assert_response :not_found
+
+    patch link_path(@link), params: { link: { title: "Hijacked" } }
+    assert_response :not_found
+    assert_nil @link.reload.title
+  end
+
+  test "update requires sign-in" do
+    patch link_path(@link), params: { link: { title: "Nope" } }
+
+    assert_redirected_to new_session_path
+  end
 end

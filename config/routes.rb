@@ -19,7 +19,7 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   root "links#index"
-  resources :links, only: %i[create]
+  resources :links, only: %i[create show edit update]
 
   # Must stay last: a bare "/:slug" would otherwise swallow every route above it.
   get "/:slug", to: "links#redirect", as: :short

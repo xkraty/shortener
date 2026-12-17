@@ -3,6 +3,7 @@ class LinksController < ApplicationController
   allow_unauthenticated_access only: %i[index redirect]
 
   before_action :set_link, only: %i[redirect]
+  before_action :set_own_link, only: %i[show edit update]
 
   def index
     return render :landing unless authenticated?
@@ -26,6 +27,22 @@ class LinksController < ApplicationController
     end
   end
 
+  # Renders the link card alone; the inline title editor's "Cancel" lands here.
+  def show
+    render partial: "links/link", locals: { link: @link }
+  end
+
+  def edit
+  end
+
+  def update
+    if @link.update(title_params)
+      render partial: "links/link", locals: { link: @link }
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  end
+
   def redirect
     @link.increment!(:clicks)
 
@@ -38,7 +55,17 @@ class LinksController < ApplicationController
     params.require(:link).permit(:original_url, :title)
   end
 
+  # Only the title is editable after creation: changing the URL would silently
+  # repoint a short link that may already be shared.
+  def title_params
+    params.require(:link).permit(:title)
+  end
+
   def set_link
     @link = Link.find_by!(slug: params[:slug])
+  end
+
+  def set_own_link
+    @link = current_user.links.find(params[:id])
   end
 end
